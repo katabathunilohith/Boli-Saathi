@@ -158,6 +158,8 @@ function homeActions() {
         const languages = {
           en: ["english", "अंग्रेजी", "अंग्रेज़ी", "ఆంగ్లం", "ఇంగ్లీష్"],
           hi: ["hindi", "हिंदी", "हिन्दी", "హిందీ"],
+          ta: ["தமிழ்", "tamil"],
+          kn: ["ಕನ್ನಡ", "kannada"],
           te: ["telugu", "तेलुगु", "తెలుగు"],
         };
         const l = Object.keys(languages).find((id) =>
@@ -175,15 +177,15 @@ function homeActions() {
           return;
         }
         const aliases = {
-          notice: ["notice", "circular", "letter", "चिट्ठी", "सूचना", "నోటీసు"],
-          homework: ["homework", "assignment", "होमवर्क", "హోంవర్క్"],
-          question: ["question", "सवाल", "ప్రశ్న"],
-          book: ["book", "पुस्तक", "किताब", "పుస్తకం"],
-          reading: ["reading", "पढ़ाई", "చదవడం"],
-          practical: ["practical", "चरण", "దశలు"],
+          notice: ["அறிவிப்பு", "கடிதம்", "ಸೂಚನೆ", "ನೋಟಿಸ್", "notice", "circular", "letter", "चिट्ठी", "सूचना", "నోటీసు"],
+          homework: ["வீட்டுப்பாடம்", "மனைப்பாடம்", "ಮನೆಕೆಲಸ", "homework", "assignment", "होमवर्क", "హోంవర్క్"],
+          question: ["கேள்வி", "ಪ್ರಶ್ನೆ", "question", "सवाल", "ప్రశ్న"],
+          book: ["புத்தகம்", "ಪುಸ್ತಕ", "book", "पुस्तक", "किताब", "పుస్తకం"],
+          reading: ["வாசிப்பு", "ಓದುವಿಕೆ", "reading", "पढ़ाई", "చదవడం"],
+          practical: ["செய்முறை", "ಪ್ರಾಯೋಗಿಕ", "practical", "चरण", "దశలు"],
         };
         const id = Object.keys(modes).find((k) =>
-          [...activities[k], ...modes[k][0], ...aliases[k]].some((name) =>
+          [pick(lang, activities[k]), title(k), ...activities[k], ...modes[k][0], ...aliases[k]].some((name) =>
             said.includes(normalized(name)),
           ),
         );
@@ -452,6 +454,8 @@ function render() {
     const greetings = {
       en: "English. Learn in English.",
       hi: "हिन्दी। हिन्दी में सीखें।",
+      ta: "தமிழ். தமிழில் கற்கலாம்.",
+      kn: "ಕನ್ನಡ. ಕನ್ನಡದಲ್ಲಿ ಕಲಿಯಿರಿ.",
       te: "తెలుగు. తెలుగులో నేర్చుకోండి.",
     };
     options

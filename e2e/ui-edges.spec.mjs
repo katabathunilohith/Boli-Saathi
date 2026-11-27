@@ -147,3 +147,18 @@ test('fresh materials exclude private text and keep valid citations next to the 
   await expect(page.locator('.answer a')).toHaveAttribute('href',url);
   expect(payload).toEqual({mode:'book',language:'en',fresh:true,prompt:'Seed germination resources'});
 });
+
+test('Tamil and Kannada learners can replay a localised guide, open practice and keep their language', async ({page}) => {
+  for (const [lang, script] of [['ta', /\p{Script=Tamil}/u], ['kn', /\p{Script=Kannada}/u]]) {
+    await page.goto('/#/home');
+    await page.locator('#language').selectOption(lang);
+    await page.reload();
+    await expect(page.locator('html')).toHaveAttribute('lang', lang);
+    await page.locator('#hear-tools').click();
+    await expect(page.locator('#guide-title')).toHaveText(script);
+    await page.locator('#guide-open').click();
+    await page.locator('#practice-start').click();
+    await expect(page.locator('#practice h3')).toHaveText(script);
+    await expect(page.locator('[data-choice="0"]')).toHaveText(script);
+  }
+});

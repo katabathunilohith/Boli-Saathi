@@ -1,6 +1,6 @@
 # Boli Saathi
 
-Boli Saathi helps students and households in India use their voice to understand a notice, ask a classroom question or practise a skill. The interface, activity descriptions and spoken controls support English, हिन्दी and తెలుగు.
+Boli Saathi helps students and households in India use their voice to understand a notice, ask a classroom question or practise a skill. The interface, activity descriptions and spoken controls support English, हिन्दी, తెలుగు, தமிழ் and ಕನ್ನಡ.
 
 ## Evaluate from a fresh checkout
 

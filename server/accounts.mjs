@@ -11,7 +11,7 @@ import { validProgress, saveProgress, readProgress } from "./progress.mjs";
 const hashPassword = promisify(scrypt);
 const digest = (value) => createHash("sha256").update(value).digest("hex");
 const sessionKey = "boli_session";
-const languages = new Set(["en", "hi", "te"]);
+const languages = new Set(["en", "hi", "te", "ta", "kn"]);
 const routes = new Set([
   "/api/session",
   "/api/register",

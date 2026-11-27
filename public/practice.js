@@ -1,4 +1,4 @@
-// The same everyday situations appear in all three languages.
+import { translated } from "./locale.js";
 function item(q, options, answer, why) {
   return { q, options, answer, why };
 }
@@ -101,3 +101,15 @@ export const practice = {
     ]
   }
 };
+
+for (const lang of ["ta", "kn"]) {
+  practice[lang] = Object.fromEntries(Object.entries(practice.en).map(([mode, questions]) => [
+    mode,
+    questions.map(({ q, options, answer, why }) => item(
+      translated(lang, q),
+      options.map(option => translated(lang, option)),
+      answer,
+      translated(lang, why)
+    ))
+  ]));
+}

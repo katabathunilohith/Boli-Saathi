@@ -29,7 +29,7 @@ test("all six tools, localized names and guidance, narrow screen, and direct ent
   page.on("pageerror", (err) => errors.push(err.message));
   await page.setViewportSize({ width: 360, height: 780 });
   await page.goto("/");
-  for (const lang of ["en", "te", "hi"]) {
+  for (const lang of ["en", "te", "hi", "ta", "kn"]) {
     await page.locator("#language").selectOption(lang);
     await expect(page.locator("html")).toHaveAttribute("lang", lang);
     for (const mode of modes) {

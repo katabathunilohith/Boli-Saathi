@@ -15,7 +15,7 @@ test(
     const values = {
       username,
       password: "Family practice pass",
-      language: "te",
+      language: "ta",
       agreeTerms: true,
     };
     const post = async (path, data, cookie = "") => {
@@ -59,6 +59,13 @@ test(
         headers: { cookie: session.split(";")[0] },
       });
       assert.equal((await getUser(request, db)).id, id);
+      const update = new Request("https://saathi.example/api/account", {
+        method: "PATCH",
+        headers: { cookie: session.split(";")[0], "Content-Type": "application/json" },
+        body: JSON.stringify({ language: "kn" }),
+      });
+      assert.ok((await handleAccount(update, "/api/account", { db, env, ip, user: await getUser(update, db) })).ok);
+      assert.equal((await getUser(request, db)).language, "kn");
       const wrong = await post("/api/login", {
         ...values,
         password: "not the right password",

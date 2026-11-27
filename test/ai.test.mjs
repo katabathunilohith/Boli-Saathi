@@ -92,6 +92,13 @@ test("all six activities build language-specific instructions with bounded, stat
     assert.deepEqual(upstreamInput.earlierConversation, fields.history);
   }
 });
+test("Tamil and Kannada sessions ask the provider for replies in the selected language", async () => {
+  for (const [language, name] of [["ta-IN", "Tamil"], ["kn", "Kannada"]]) {
+    const ctx = mockContext();
+    assert.equal((await post({ ...lesson, language }, ctx)).status, 200);
+    assert.ok(ctx.requests[0].body.messages[0].content.includes("Answer in " + name + "."));
+  }
+});
 test("the server uses only the signed-in account to construct progress suggestions", async () => {
   const ctx = mockContext();
   const out = await post(
@@ -403,8 +410,8 @@ test("handles provider failure, network timeout, empty response and exhausted qu
   );
   assert.equal(ctx.requests.length, 0);
 });
-test("exercise bank covers each mode in three languages with complete answer feedback", () => {
-  for (const lang of ["en", "hi", "te"]) {
+test("exercise bank covers each mode in all supported languages with complete answer feedback", () => {
+  for (const lang of ["en", "hi", "te", "ta", "kn"]) {
     assert.deepEqual(Object.keys(practice[lang]), [
       "notice",
       "homework",
@@ -419,7 +426,7 @@ test("exercise bank covers each mode in three languages with complete answer fee
         assert.equal(new Set(options).size, 3);
         assert.ok(q && why && Number.isInteger(answer) && options[answer]);
         if (lang !== "en") {
-          const script = lang === "hi" ? /[\u0900-\u097f]/ : /[\u0c00-\u0c7f]/;
+          const script = { hi: /\p{Script=Devanagari}/u, te: /\p{Script=Telugu}/u, ta: /\p{Script=Tamil}/u, kn: /\p{Script=Kannada}/u }[lang];
           assert.match(q, script);
           assert.match(why, script);
         }

@@ -1,7 +1,7 @@
 import { spokenTime } from "./reminder-time.js";
 import { listen } from "./shared.js";
 import { demoReminders } from "./demo-session.js";
-import { tr } from "./locale.js";
+import { tr, translated } from "./locale.js";
 if (!document.querySelector('link[href="/reminders.css"]')) {
   const sheet = document.createElement("link");
   sheet.rel = "stylesheet";
@@ -79,8 +79,8 @@ const button = (label, fn) => {
 };
 
 export function mountReminders(container, { lang, user, demo, speak }) {
-  const t = strings[lang] || strings.en;
-  const locale = { en: "en-IN", hi: "hi-IN", te: "te-IN" }[lang];
+  const t = strings[lang] || strings.en.map(value => translated(lang, value));
+  const locale = lang + "-IN";
   const details = element("details");
   details.className = "notice-reminders";
   const form = element("form"),
@@ -120,6 +120,8 @@ export function mountReminders(container, { lang, user, demo, speak }) {
   );
   const timeWords =
     {
+      ta: ["நேரத்தைச் சொல்லுங்கள்", "வியாழன் மாலை என்பது போல் சொல்லுங்கள். சேமிக்கும் முன் நேரத்தைச் சரிபாருங்கள்."],
+      kn: ["ಸಮಯ ಹೇಳಿ", "ಗುರುವಾರ ಸಂಜೆ ಎಂಬಂತೆ ಹೇಳಿ. ಉಳಿಸುವ ಮೊದಲು ಸಮಯವನ್ನು ಪರಿಶೀಲಿಸಿ."],
       en: [
         "Say when",
         "Say a day and time of day, like “Thursday evening”. Check the time before saving.",

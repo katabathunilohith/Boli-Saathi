@@ -2,7 +2,7 @@ import { Buffer } from "node:buffer";
 import { readProgress } from "./progress.mjs";
 import { prepareNoticePdf } from "./notice-pdf.mjs";
 
-const LANGUAGES = { en: "English", hi: "Hindi", te: "Telugu" };
+const LANGUAGES = { en: "English", hi: "Hindi", te: "Telugu", ta: "Tamil", kn: "Kannada" };
 const MODES = {
   notice:
     "Help the reader act on the supplied notice. Identify who it applies to, the action and the deadline. Quote the exact short source line for each consequential detail, then explain it. Say explicitly when a date, year, eligibility detail or line is missing or unreadable. Never infer a deadline. Do not promise to schedule a reminder.",
@@ -164,7 +164,7 @@ function parseFields(body) {
   const mode = body.mode;
   const lang =
     typeof body.language === "string" &&
-    /^(en|te|hi)(-IN)?$/i.test(body.language) &&
+    /^(en|te|hi|ta|kn)(-IN)?$/i.test(body.language) &&
     body.language.toLowerCase().split("-")[0];
   if (!Object.hasOwn(LANGUAGES, lang))
     throw new RequestIssue("invalid_language", "Choose a supported language.");

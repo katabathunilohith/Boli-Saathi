@@ -130,7 +130,7 @@ export function stopVoice() {
   if (window.speechSynthesis) window.speechSynthesis.cancel();
   utterance = null;
 }
-const speechLocale = { en: "en-IN", hi: "hi-IN", te: "te-IN" };
+const speechLocale = { en: "en-IN", hi: "hi-IN", te: "te-IN", ta: "ta-IN", kn: "kn-IN" };
 export function speak(text, lang, onEnd, onUnavailable = notify) {
   stopVoice();
   if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) {

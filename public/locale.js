@@ -1,3 +1,9 @@
+import tamil from "./language-ta.js";
+import kannada from "./language-kn.js";
+const additional = { ta: tamil, kn: kannada };
+export function translated(lang, english) {
+  return additional[lang]?.[english] ?? english;
+}
 const copy = {
   home: ["Home", "शुरुआत", "మొదటి పేజీ"],
   progress: ["My progress", "मेरी प्रगति", "నా పురోగతి"],
@@ -288,9 +294,9 @@ const copy = {
   ],
 };
 const index = { en: 0, hi: 1, te: 2 };
-export const langs = { en: "English", hi: "हिन्दी", te: "తెలుగు" };
-export const tr = (lang, key) => copy[key]?.[index[lang]] ?? key;
-export const pick = (lang, row) => row[index[lang]];
+export const langs = { en: "English", hi: "हिन्दी", te: "తెలుగు", ta: "தமிழ்", kn: "ಕನ್ನಡ" };
+export const tr = (lang, key) => copy[key] ? pick(lang, copy[key]) : key;
+export const pick = (lang, row) => row[index[lang]] ?? translated(lang, row[0]);
 export const modes = {
   notice: [
     ["Chitthi Saathi", "चिट्ठी साथी", "చిట్ఠీ సాథి"],

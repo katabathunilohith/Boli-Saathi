@@ -112,15 +112,15 @@ export function toolScreen(main, mode, ctx) {
       (said) => {
         const words = normalized(said),
           matches = (ls) => ls.some((w) => words.includes(normalized(w)));
-        if (matches(["stop", "रुको", "बंद", "ఆపు", "ఆపండి"])) {
+        if (matches(["நிறுத்து", "ನಿಲ್ಲಿಸು", "ನಿಲ್ಲಿಸಿ", "stop", "रुको", "बंद", "ఆపు", "ఆపండి"])) {
           endCommands();
           return;
         }
-        if (matches(["next", "अगला", "आगे", "తదుపరి", "ముందుకు"]))
+        if (matches([t("next"), "அடுத்த", "அடுத்து", "ಮುಂದೆ", "next", "अगला", "आगे", "తదుపరి", "ముందుకు"]))
           selectStep(Math.min(position + 1, items.length - 1), true);
         else if (
           matches([
-            "previous",
+            t("previous"), "முந்தைய", "ಹಿಂದೆ", "previous",
             "back",
             "पिछला",
             "पीछे",
@@ -131,7 +131,7 @@ export function toolScreen(main, mode, ctx) {
           selectStep(Math.max(0, position - 1), true);
         else if (
           matches([
-            "repeat",
+            "மீண்டும்", "ಮತ್ತೆ", "ಮರುಕಳಿಸಿ", "repeat",
             "read",
             "दोहराएँ",
             "दोहराओ",
@@ -143,7 +143,7 @@ export function toolScreen(main, mode, ctx) {
           readSample();
         else {
           const i = items.findIndex(([names]) =>
-            names.some((name) => words.includes(normalized(name))),
+            [local(names), ...names].some((name) => words.includes(normalized(name))),
           );
           if (i >= 0) selectStep(i, true);
           else {
@@ -188,9 +188,9 @@ function mountPractice(el, mode, { lang, t, user, demo, isCurrent }) {
     saving = false,
     saved = false;
   const words = [
-    ["1", "one", "first", "एक", "पहला", "ఒకటి", "మొదటి"],
-    ["2", "two", "second", "दो", "दूसरा", "రెండు", "రెండవ"],
-    ["3", "three", "third", "तीन", "तीसरा", "మూడు", "మూడవ"],
+    ["1", "one", "ஒன்று", "ಒಂದು", "first", "एक", "पहला", "ఒకటి", "మొదటి"],
+    ["2", "two", "இரண்டு", "ಎರಡು", "second", "दो", "दूसरा", "రెండు", "రెండవ"],
+    ["3", "three", "மூன்று", "ಮೂರು", "third", "तीन", "तीसरा", "మూడు", "మూడవ"],
     ["4", "four", "fourth", "चार", "చौथा", "నాలుగు", "నాల్గవ"],
   ];
   function start() {
@@ -326,7 +326,7 @@ function mountPractice(el, mode, { lang, t, user, demo, isCurrent }) {
           const word = normalized(said);
           if (checked) {
             if (
-              ["next", "अगला", "आगे", "తదుపరి", "ముందుకు"].some((s) =>
+              ["அடுத்து", "ಮುಂದೆ", "next", "अगला", "आगे", "తదుపరి", "ముందుకు"].some((s) =>
                 word.includes(s),
               )
             )
