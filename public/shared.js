@@ -131,10 +131,10 @@ export function stopVoice() {
   utterance = null;
 }
 const speechLocale = { en: "en-IN", hi: "hi-IN", te: "te-IN" };
-export function speak(text, lang, onEnd) {
+export function speak(text, lang, onEnd, onUnavailable = notify) {
   stopVoice();
   if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) {
-    notify(tr(lang, "voiceUnavailable"));
+    onUnavailable(tr(lang, "voiceUnavailable"));
     return;
   }
   const reading = new SpeechSynthesisUtterance(text);
@@ -151,7 +151,7 @@ export function speak(text, lang, onEnd) {
       utterance === reading &&
       !["interrupted", "canceled"].includes(event.error)
     )
-      notify(tr(lang, "voiceUnavailable"));
+      onUnavailable(tr(lang, "voiceUnavailable"));
   };
   reading.onend = () => {
     if (utterance === reading) onEnd?.();

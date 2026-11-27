@@ -26,11 +26,9 @@ export function toolScreen(main, mode, ctx) {
     '<a class="back" href="#/home">' +
     icon("back", 17) +
     t("home") +
-    '</a><header class="tooltitle"><span class="mark c-' +
+    '</a><header class="tooltitle"><span class="activity-art c-' +
     mode +
-    '">' +
-    icon(mode, 34) +
-    "</span><div><h1>" +
+    '" aria-hidden="true"></span><div><h1>' +
     title(mode) +
     "</h1><p>" +
     description(mode) +

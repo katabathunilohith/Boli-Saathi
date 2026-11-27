@@ -26,20 +26,20 @@
 }
 .notice-reminders input {
   width: 100%;
-  border: 1px solid #9faea4;
+  border: 1px solid var(--edge);
   border-radius: 0.5rem;
-  background: white;
+  background: var(--paper);
   padding: 0.65rem;
 }
 .notice-reminders button {
   min-height: 44px;
   border: 1px solid var(--line);
   border-radius: 0.5rem;
-  background: white;
+  background: var(--paper);
   padding: 0.4rem 0.8rem;
 }
 .notice-reminders button[type="submit"] {
-  background: var(--green);
+  background: var(--accent);
   color: white;
 }
 .notice-reminders ul {

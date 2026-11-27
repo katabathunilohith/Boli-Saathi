@@ -1,4 +1,4 @@
-import { langs, tr, modes, pick } from "./locale.js";
+import { langs, tr, modes, activities, pick } from "./locale.js";
 import { icon } from "./icons.js";
 import { terms } from "./examples.js";
 import {
@@ -75,94 +75,79 @@ function nav(name, id) {
 }
 function home() {
   const cards = Object.keys(modes)
-    .filter(
-      (id) => filter === "all" || (filter === "everyday") === (id === "notice"),
-    )
-    .map(
-      (id) =>
-        '<article class="tool-card"><a class="card-main" href="#/tool/' +
-        id +
-        '" data-tool="' +
-        id +
-        '"><div class="card-top"><span class="mark c-' +
-        id +
-        '">' +
-        icon(id, 25) +
-        '</span><span class="card-arrow">' +
-        icon("arrow", 19) +
-        "</span></div><h3>" +
-        title(id) +
-        "</h3><p>" +
-        description(id) +
-        '</p></a><button class="listen-link" data-hear="' +
-        id +
-        '" aria-label="' +
-        t("listen") +
-        " · " +
-        title(id) +
-        '">' +
-        icon("volume", 15) +
-        t("listen") +
-        "</button></article>",
-    )
-    .join("");
-  return (
-    '<section class="hero"><div class="hero-copy"><h1>' +
-    t("title") +
-    "</h1><p>" +
-    t("intro") +
-    '</p><div class="actions"><button class="btn" id="voice-home">' +
-    icon("mic", 18) +
-    t("speak") +
-    '</button><button class="outline" id="hear-tools">' +
-    icon("volume", 17) +
-    t("hearTools") +
-    '</button></div></div><div class="hero-image"><img src="/assets/learning.jpg" alt="" width="960" height="640"></div></section><div id="voice-help" hidden class="voice-strip"><p>' +
-    t("voiceHome") +
-    '</p><div class="voice-choices">' +
-    Object.entries(langs)
-      .map(
-        ([id, l]) =>
-          '<button class="minor" lang="' +
-          id +
-          '" data-lang="' +
-          id +
-          '">' +
-          l +
-          "</button>",
-      )
-      .join("") +
-    '</div></div><section aria-labelledby="tools-label"><div class="section-head"><div><h2 id="tools-label">' +
-    t("tools") +
-    "</h2><p>" +
-    t("toolsIntro") +
-    '</p></div><div class="filters">' +
-    ["all", "everyday", "education"]
-      .map(
-        (id) =>
-          '<button class="pill" data-filter="' +
-          id +
-          '" aria-pressed="' +
-          (filter === id) +
-          '">' +
-          t(id) +
-          "</button>",
-      )
-      .join("") +
-    '</div></div><div class="tool-grid">' +
-    cards +
-    "</div></section>"
-  );
+    .filter(id => filter === "all" || (filter === "everyday") === (id === "notice"))
+    .map(id => `
+      <article class="tool-card">
+        <a class="card-main" href="#/tool/${id}" data-tool="${id}">
+          <span aria-hidden="true" class="activity-art c-${id}"></span>
+          <div class="card-copy"><h3>${pick(lang, activities[id])}</h3>
+            <span class="tool-name">${title(id)}</span><p>${description(id)}</p></div>
+          <span class="card-arrow">${icon("arrow",18)}</span>
+        </a>
+        <button class="listen-link" data-hear="${id}" aria-label="${t("listen")} · ${pick(lang, activities[id])}">
+          ${icon("volume",17)}${t("listen")}
+        </button>
+      </article>`).join("");
+  const filters = ["all","everyday","education"].map(id =>
+    `<button class="pill" data-filter="${id}" aria-pressed="${filter===id}">${t(id)}</button>`).join("");
+  return `
+    <section class="hero">
+      <div class="hero-copy"><h1>${t("title")}</h1><p>${t("intro")}</p>
+        <div class="actions"><button class="btn" id="voice-home">${icon("mic",22)}${t("speak")}</button>
+          <button class="outline" id="hear-tools" aria-haspopup="dialog">${icon("volume",20)}${t("hearTools")}</button></div>
+      </div>
+      <div class="hero-image"><img src="/assets/cheriyal-family.webp"
+        srcset="/assets/cheriyal-family-small.webp 320w, /assets/cheriyal-family.webp 1050w"
+        sizes="(max-width: 600px) 30vw, (max-width: 1100px) 35vw, 430px" alt="" width="1050" height="700"></div>
+    </section>
+    <div id="voice-help" hidden class="voice-strip"><p>${t("voiceHome")}</p><div class="voice-choices">
+      ${Object.entries(langs).map(([id,label])=>`<button class="minor" data-lang="${id}" lang="${id}">${label}</button>`).join("")}
+    </div></div>
+    <section aria-labelledby="tools-label"><div class="section-head"><h2 id="tools-label">${t("tools")}</h2>
+      <div class="filters">${filters}</div></div><div class="tool-grid">${cards}</div></section>
+    <dialog class="audio-guide" aria-labelledby="guide-title">
+      <div class="guide-head"><span id="guide-count"></span><button class="quiet" id="guide-close">${t("closeGuide")} ×</button></div>
+      <span aria-hidden="true" id="guide-art"></span><h2 id="guide-title"></h2><p id="guide-description"></p>
+      <div class="actions"><a class="btn" id="guide-open" aria-describedby="guide-title">${t("openActivity")}${icon("arrow",18)}</a>
+      <button class="quiet" id="guide-read">${icon("volume",18)}${t("listen")}</button></div>
+      <p id="guide-status" class="statusline" role="status"></p>
+      <div class="guide-nav"><button class="outline" id="guide-prev">${icon("back",18)}${t("previous")}</button>
+      <button class="outline" id="guide-next">${t("next")}${icon("arrow",18)}</button></div>
+    </dialog>`;
 }
 function homeActions() {
-  $("#hear-tools").onclick = () =>
-    speak(
-      [
-        t("voiceHome"),
-        ...Object.keys(modes).map((id) => title(id) + ". " + description(id)),
-      ].join(". "),
-      lang,
-    );
+  const dialog = $(".audio-guide");
+  const options = Array.from(root.querySelectorAll("[data-tool]"), link => link.dataset.tool);
+  let index = 0;
+  function readOption() {
+    const id = options[index];
+    const status = $("#guide-status");
+    status.textContent = "";
+    speak(pick(lang, activities[id]) + ". " + description(id), lang, undefined,
+      message => { status.textContent = message; });
+  }
+  function showOption(position) {
+    index = position;
+    const id = options[index];
+    $("#guide-count").textContent = (index+1) + " / " + options.length;
+    $("#guide-art").className = "activity-art c-" + id;
+    $("#guide-title").textContent = pick(lang,activities[id]);
+    $("#guide-description").textContent = description(id);
+    $("#guide-open").href = "#/tool/" + id;
+    const previous = $("#guide-prev"), next = $("#guide-next");
+    const focused = document.activeElement;
+    previous.disabled = index === 0;
+    next.disabled = index === options.length - 1;
+    if ((focused === previous && previous.disabled) || (focused === next && next.disabled))
+      $("#guide-open").focus();
+    readOption();
+  }
+  $("#hear-tools").onclick = () => {dialog.showModal(); showOption(0);};
+  $("#guide-close").onclick = () => dialog.close();
+  dialog.onclose = stopVoice;
+  $("#guide-read").onclick = readOption;
+  $("#guide-prev").onclick = () => showOption(index-1);
+  $("#guide-next").onclick = () => showOption(index+1);
   const voice = $("#voice-home");
   voice.onclick = () => {
     $("#voice-help").hidden = false;
@@ -180,7 +165,6 @@ function homeActions() {
         );
         if (l) {
           setLanguage(l);
-          return;
         }
         if (
           [t("progress"), "progress", "प्रगति", "పురోగతి"].some((v) =>
@@ -199,7 +183,7 @@ function homeActions() {
           practical: ["practical", "चरण", "దశలు"],
         };
         const id = Object.keys(modes).find((k) =>
-          [...modes[k][0], ...aliases[k]].some((name) =>
+          [...activities[k], ...modes[k][0], ...aliases[k]].some((name) =>
             said.includes(normalized(name)),
           ),
         );
@@ -207,7 +191,7 @@ function homeActions() {
           location.hash = "/tool/" + id;
           return;
         }
-        notify(t("retryVoice"));
+        if (!l) notify(t("retryVoice"));
       },
       voice,
     );
@@ -218,7 +202,7 @@ function homeActions() {
       (b) =>
         (b.onclick = () =>
           speak(
-            title(b.dataset.hear) + ". " + description(b.dataset.hear),
+            pick(lang, activities[b.dataset.hear]) + ". " + description(b.dataset.hear),
             lang,
           )),
     );

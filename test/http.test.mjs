@@ -28,10 +28,11 @@ test("login and terms are directly addressable; static paths cannot expose serve
   ])
     assert.equal((await fetch(url + path)).status, 404, path);
   assert.equal((await fetch(url + "/%ff")).status, 400);
-  assert.equal(
-    (await fetch(url + "/assets/learning.jpg")).headers.get("content-type"),
-    "image/jpeg",
-  );
+  for (const name of ["cheriyal-family", "cheriyal-family-small", "cheriyal-activities"]) {
+    const image = await fetch(url + "/assets/" + name + ".webp");
+    assert.equal(image.status, 200);
+    assert.equal(image.headers.get("content-type"), "image/webp");
+  }
 });
 
 test("Demo API handles omitted database configuration, cross-origin mutations, wrong media and oversized payloads", async () => {

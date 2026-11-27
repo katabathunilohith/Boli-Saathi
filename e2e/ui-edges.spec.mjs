@@ -2,6 +2,29 @@ import {test, expect} from '@playwright/test';
 
 const user = {id:'test-user',username:'Learner',language:'en'};
 
+test('reading text and active controls keep their contrast on the actual home surfaces', async ({page}) => {
+  await page.goto('/');
+  await expect(page.locator('.card-copy').first()).toBeVisible();
+  const ratios = await page.evaluate(() => {
+    function luminance(rgb) {
+      const [r, g, b] = rgb.match(/[\d.]+/g).slice(0, 3).map(Number)
+        .map(channel => channel / 255)
+        .map(channel => channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4);
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    }
+    return ['.hero h1', '.hero p', '#voice-home', '#hear-tools', '.tool-card h3', '.tool-name',
+      '.tool-card p', '.listen-link', '.pill[aria-pressed="false"]'].map(selector => {
+      const el = document.querySelector(selector);
+      let surface = el;
+      while (getComputedStyle(surface).backgroundColor === 'rgba(0, 0, 0, 0)') surface = surface.parentElement;
+      const ink = luminance(getComputedStyle(el).color);
+      const paper = luminance(getComputedStyle(surface).backgroundColor);
+      return [selector, (Math.max(ink, paper) + 0.05) / (Math.min(ink, paper) + 0.05)];
+    });
+  });
+  for (const [selector, ratio] of ratios) expect(ratio, selector).toBeGreaterThanOrEqual(4.5);
+});
+
 async function finishPractice(page){
   await page.locator('#practice-start').click();
   for(let i=0;i<3;i++){
@@ -34,6 +57,51 @@ test('native language previews, filtering and localized tool tags work on a smal
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();
   await page.reload();
   await expect(page.locator('#language')).toHaveValue('te');
+});
+
+test('a beginner can hear one activity at a time, replay it, and open it by keyboard', async ({page}) => {
+  await page.addInitScript(() => {
+    window.readings = [];
+    Object.defineProperty(window, 'SpeechSynthesisUtterance', {value: class {
+      constructor(text) { this.text = text; }
+    }});
+    Object.defineProperty(window, 'speechSynthesis', {value: {
+      cancel() {}, getVoices() { return []; },
+      speak(reading) { window.readings.push([reading.lang, reading.text]); }
+    }});
+  });
+  await page.goto('/');
+  await page.getByRole('button', {name: 'Hear my options'}).click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog).toHaveAccessibleName('Read a notice');
+  await expect(dialog.getByRole('button', {name: 'Previous'})).toBeDisabled();
+  await dialog.getByRole('button', {name: 'Next'}).press('Enter');
+  await expect(dialog).toHaveAccessibleName('Help with homework');
+  await dialog.getByRole('button', {name: 'Listen'}).press('Enter');
+  const readings = await page.evaluate(() => window.readings);
+  expect(readings).toHaveLength(3);
+  expect(readings[1]).toEqual(['en-IN', expect.stringContaining('Help with homework')]);
+  expect(readings[2]).toEqual(readings[1]);
+  await dialog.getByRole('link', {name: 'Open activity'}).press('Enter');
+  await expect(page).toHaveURL(/#\/tool\/homework$/);
+  await expect(page.getByRole('heading', {level: 1})).toHaveText('Ghar Ki Class');
+});
+
+test('filtered guide works without speech output and returns focus on dismissal', async ({page}) => {
+  await page.addInitScript(() => Object.defineProperty(window, 'speechSynthesis', {value: undefined}));
+  await page.goto('/');
+  await page.locator('#language').selectOption('te');
+  await page.locator('[data-filter=everyday]').click();
+  const opener = page.locator('#hear-tools');
+  await opener.click();
+  await expect(page.getByRole('dialog')).toHaveAccessibleName('నోటీసు చదవండి');
+  await expect(page.locator('#guide-status')).toHaveText('ఈ పరికరంలో చదివి వినిపించడం అందుబాటులో లేదు.');
+  await expect(page.locator('#guide-prev')).toBeDisabled();
+  await expect(page.locator('#guide-next')).toBeDisabled();
+  await expect(page.locator('#guide-open')).toHaveAttribute('href', '#/tool/notice');
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(opener).toBeFocused();
 });
 
 test('a failed save retries the same practice exactly once and discards personal content at logout',async({page})=>{

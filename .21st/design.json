@@ -2,21 +2,44 @@
   "version": 1,
   "project": {
     "name": "boli-saathi",
-    "productType": null,
-    "stack": []
+    "productType": "Voice-first education and everyday reading",
+    "stack": [
+      "Native HTML, CSS and JavaScript",
+      "Node.js"
+    ]
   },
   "sources": {
-    "tokens": [],
-    "components": [],
+    "tokens": [
+      "public/styles.css"
+    ],
+    "components": [
+      "public/app.js",
+      "public/tools.js"
+    ],
     "assets": [
       "public/assets"
     ],
     "instructions": []
   },
   "design": {
-    "colorMode": "unknown",
-    "colors": {},
-    "typography": {},
+    "colorMode": "light",
+    "colors": {
+      "ink": "#252d3c",
+      "muted": "#515865",
+      "accent": "#293e68",
+      "accent-hover": "#1d2e50",
+      "terracotta": "#91452f",
+      "fog": "#f6f3ec",
+      "paper": "#fcfaf4",
+      "soft": "#edeff4",
+      "line": "#d2cbbd",
+      "edge": "#808089",
+      "focus": "#93401f"
+    },
+    "typography": {
+      "headings": "Georgia with Devanagari and Telugu serif fallbacks",
+      "body": "System sans serif with Devanagari and Telugu fallbacks"
+    },
     "spacing": {},
     "radius": {},
     "shadows": {},
@@ -32,7 +55,15 @@
     "must": [],
     "avoid": []
   },
-  "decisions": [],
-  "evidence": [],
+  "decisions": [
+    "Use Cheriyal-inspired narrative illustrations for the family scene and six activity pictures. Keep long reading surfaces plain and warm.",
+    "Give the microphone a named primary button and a spoken example. Pair each action heading with a picture, a translated explanation and a replay control.",
+    "Offer one spoken activity at a time, with explicit controls to replay, advance, go back or open the activity."
+  ],
+  "evidence": [
+    "https://www.nngroup.com/articles/text-scanning-patterns-eyetracking/",
+    "https://www.microsoft.com/en-us/research/publication/designing-mobile-interfaces-for-novice-and-low-literacy-users/",
+    "https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html"
+  ],
   "generatedAt": "2026-11-27T12:30:23.837Z"
 }
