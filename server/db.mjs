@@ -5,11 +5,12 @@ export async function createDatabase(
   connectionString = process.env.DATABASE_URL,
 ) {
   if (!connectionString) throw new Error("DATABASE_URL is required.");
-  const { Pool } = await import("pg");
+  const neon = new URL(connectionString).hostname.endsWith(".neon.tech");
+  const { Pool } = neon ? await import("@neondatabase/serverless") : await import("pg");
   const pool = new Pool({
     connectionString,
     max: 10,
-    connectionTimeoutMillis: 4000,
+    connectionTimeoutMillis: 15000,
     idleTimeoutMillis: 30000,
   });
   pool.on("error", () => console.error("Idle PostgreSQL connection failed."));

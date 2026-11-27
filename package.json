@@ -7,17 +7,22 @@
     "node": ">=22.13"
   },
   "scripts": {
-    "start": "node --env-file-if-exists=.env server/main.mjs",
-    "dev": "node --env-file-if-exists=.env scripts/dev.mjs",
+    "start": "node --env-file-if-exists=.env --env-file-if-exists=.env.local server/main.mjs",
+    "dev": "node --env-file-if-exists=.env --env-file-if-exists=.env.local scripts/dev.mjs",
     "test": "node --test test/*.mjs",
     "test:e2e": "playwright test",
     "check": "node scripts/check.mjs",
-    "verify": "npm run check && npm test && npm run test:e2e"
+    "verify": "npm run check && npm test && npm run test:e2e",
+    "build": "npm run check && node scripts/build.mjs"
   },
   "dependencies": {
     "@hyzyla/pdfium": "3.0.0",
+    "@neon/config": "^1.14.8",
+    "@neon/env": "^2.1.11",
+    "@neondatabase/serverless": "^1.2.2",
     "jpeg-js": "0.4.4",
-    "pg": "8.23.1"
+    "pg": "8.23.1",
+    "ws": "^8.23.0"
   },
   "devDependencies": {
     "@playwright/test": "1.65.1"

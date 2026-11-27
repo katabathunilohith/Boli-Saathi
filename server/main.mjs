@@ -6,7 +6,15 @@ export async function start(env = process.env) {
   const db = env.DATABASE_URL?.trim() ? await createDatabase(env.DATABASE_URL) : null;
   let server;
   try {
-    if (db) await migrate(db);
+    if (db) {
+      const direct = env.DATABASE_URL_UNPOOLED?.trim();
+      const migrationPool = direct ? await createDatabase(direct) : db;
+      try {
+        await migrate(migrationPool);
+      } finally {
+        if (migrationPool !== db) await migrationPool.end();
+      }
+    }
     server = appServer(db, env);
     await new Promise((done, fail) =>
       server

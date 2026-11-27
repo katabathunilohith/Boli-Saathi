@@ -34,8 +34,8 @@ Use localhost or HTTPS for microphone access. Speech recognition and the availab
 
 ## Publish for evaluators after pushing to GitHub
 
-1. Connect the repository to Render as a **Blueprint** using the included `render.yaml`. It defines the Node web app and a private, managed PostgreSQL database. Review the plan prices when creating these resources.
-2. Supply `GROQ_API_KEY` as a **Render environment secret**. The Blueprint supplies the cloud database connection through `DATABASE_URL`. Schema migrations run when the server starts. Use the hosting dashboard to update secrets.
+1. Connect the repository to Render as a **Blueprint** using the included `render.yaml`. It defines a free Node web service using your existing Neon PostgreSQL database.
+2. Supply `GROQ_API_KEY` as a **Render environment secret**. Set the Neon pooled connection as `DATABASE_URL` and its direct connection as `DATABASE_URL_UNPOOLED` in Render. Schema migrations run when the server starts. Use the hosting dashboard to update secrets.
 3. Once deployment and the `/healthz` check succeed, share the **HTTPS web service URL** with evaluators. They can create a learner account at `/login`, review `/terms`, and use persistent progress across visits and devices.
 
 GitHub stores the source and runs CI. The interactive app needs its Node web service for live Groq requests, sessions and database access. GitHub Pages alone serves static files. To host only the evaluator demo, deploy the same Node service with `GROQ_API_KEY` set and `DATABASE_URL` empty. A single running demo instance allows up to 24 AI attempts per visitor session and 120 total per UTC day. In account mode, PostgreSQL enforces the daily allowance of 24 per account.
