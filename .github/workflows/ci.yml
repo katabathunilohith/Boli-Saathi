@@ -1,0 +1,45 @@
+name: Verify learning app
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: runner
+          POSTGRES_PASSWORD: ci_only
+          POSTGRES_DB: saathi_test
+        ports: ['5432:5432']
+        options: --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      TEST_DATABASE_URL: postgresql://runner:ci_only@localhost:5432/saathi_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run verify
+      - run: docker build -t boli-saathi-ci .
+      - name: Smoke-test guest container
+        run: sh scripts/container-smoke.sh boli-saathi-ci
+      - name: Smoke-test container with CI PostgreSQL
+        env:
+          SMOKE_NETWORK: ${{ job.services.postgres.network }}
+          SMOKE_DATABASE_URL: postgresql://runner:ci_only@postgres:5432/saathi_test
+        run: sh scripts/container-smoke.sh boli-saathi-ci
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: browser-test-diagnostics
+          path: test-results/
+          retention-days: 7

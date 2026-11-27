@@ -1,0 +1,25 @@
+{
+  "name": "boli-saathi",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env server/main.mjs",
+    "dev": "node --env-file-if-exists=.env scripts/dev.mjs",
+    "test": "node --test test/*.mjs",
+    "test:e2e": "playwright test",
+    "check": "node scripts/check.mjs",
+    "verify": "npm run check && npm test && npm run test:e2e"
+  },
+  "dependencies": {
+    "@hyzyla/pdfium": "3.0.0",
+    "jpeg-js": "0.4.4",
+    "pg": "8.23.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.1"
+  }
+}

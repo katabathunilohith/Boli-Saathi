@@ -1,0 +1,51 @@
+.notice-reminders {
+  margin-top: 1.4rem;
+  border-top: 1px solid var(--line);
+  padding: 1rem 0;
+}
+.notice-reminders summary {
+  cursor: pointer;
+  font-weight: 650;
+  padding: 0.35rem 0;
+}
+.notice-reminders p {
+  margin: 0.5rem 0;
+  color: var(--muted);
+}
+.notice-reminders form {
+  display: grid;
+  gap: 0.55rem;
+  align-items: end;
+  max-width: 32rem;
+  margin: 1rem 0;
+}
+.notice-reminders label {
+  display: grid;
+  gap: 0.3rem;
+  font-weight: 600;
+}
+.notice-reminders input {
+  width: 100%;
+  border: 1px solid #9faea4;
+  border-radius: 0.5rem;
+  background: white;
+  padding: 0.65rem;
+}
+.notice-reminders button {
+  min-height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  background: white;
+  padding: 0.4rem 0.8rem;
+}
+.notice-reminders button[type="submit"] {
+  background: var(--green);
+  color: white;
+}
+.notice-reminders ul {
+  padding-inline-start: 1.25rem;
+}
+.notice-reminders li {
+  padding: 0.3rem 0;
+  overflow-wrap: anywhere;
+}
